@@ -24,6 +24,28 @@ section{border-width:2px;box-shadow:0 10px #0006}
 .card:first-of-type{font-size:1.15em}
 .right{background:#beff60;color:#181430;border-radius:22px;padding:22px;margin:20px auto;font-size:clamp(24px,4vw,40px);box-shadow:0 8px #76ab31;animation:pop .5s backwards}
 .question{background:white;color:#181430;border-radius:22px;padding:22px;box-shadow:0 8px var(--c4)}
+body.host header{padding:14px 3%}body.host header strong{font-size:52px}
+body.host #status{background:#443873;padding:8px 22px;border-radius:16px}
+body.host main,body.host details{width:min(1500px,94%)}
+body.host .question{font-size:clamp(36px,4.6vw,76px);padding:34px}
+body.host .tile{min-height:clamp(150px,22vh,260px);font-size:clamp(28px,3.6vw,56px)}
+body.host .chip{font-size:24px;border-radius:18px;padding:12px 26px;margin:8px}
+.lobby{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:26px;align-items:stretch}
+.join{background:white;color:#181430;border-radius:30px;padding:26px;box-shadow:0 12px var(--c4)}
+.join h2{margin:0 0 8px;font-size:clamp(26px,2.6vw,42px)}.join svg{width:min(100%,46vh);margin:0 auto 14px}
+.players{display:flex;flex-direction:column}.players h1{margin:0}
+.count{font-size:clamp(60px,8vw,120px);line-height:1.1;color:#beff60}
+.squares{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:18px;flex:1;margin:18px 0}
+.sq{width:140px;height:140px;border-radius:26px;background:var(--c,#ffffff0d);display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 8px #0006;overflow:hidden;animation:pop .35s backwards}
+.sq b{color:inherit;font-size:54px;line-height:1.2}.sq span{font-size:20px;max-width:90%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sq.c2,.sq.c3{color:#181430}.sq.empty{border:3px dashed #7564b0;box-shadow:none;color:#7564b0}
+.counter{font-size:clamp(26px,3vw,44px);color:white}
+.results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px;text-align:start;align-items:start}
+.results h2{text-align:center;margin:6px 0}.results .card{max-width:none;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;justify-content:space-between;font-size:24px}
+.podium{display:flex;justify-content:center;align-items:flex-end;gap:16px;margin:24px auto}
+.step{width:min(30%,300px);background:var(--c);border-radius:24px 24px 0 0;padding:16px;font-size:clamp(22px,2.6vw,40px);overflow-wrap:anywhere;animation:pop .6s backwards}.step b{display:block;color:inherit;font-size:1.6em}
+.step.c2,.step.c3{color:#181430}
+@media (max-width:800px){.lobby,.results{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*,body::before,body::after{animation:none!important}}
 </style>
 <header><strong>تمويه</strong><span id="status">لعبة جماعية</span></header>

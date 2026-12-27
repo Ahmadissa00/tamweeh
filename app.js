@@ -64,25 +64,29 @@ function render(s){
  if(input&&!s.done){state=s;$('progress').innerHTML=p.map(chip).join('');app.querySelector('p').textContent='اكتب جواب غلط بس مقنع · '+p.filter(x=>x.ready).length+' / '+p.length;return}
  if(!same)fail('')
  state=s
+ document.body.classList.toggle('host',!!h)
  statusEl.textContent=(h?'شاشة العرض':s.name)+' • '+p.length+' لاعبين'
  custom.hidden=!(h&&f==='lobby')
  let people=p.map(chip).join('')
  if(f==='lobby'){
- app.innerHTML=h?'<div class="grid"><section>امسح الرمز لتدخل اللعبة'+qr+'<button class="alt" onclick="copyLink(this)">نسخ رابط الدعوة</button></section><section><h1>مين جاهز؟</h1>'+ (people||'<p>بانتظار اللاعبين…</p>')+'<p>لاعبين على الأقل</p><button '+(p.length<2?'disabled':'')+' onclick="send(\'start\',$(\'qs\').value)">ابدأ اللعبة ←</button></section></div>':mask+'<h1>أهلاً '+esc(s.name)+'</h1><p>بانتظار بدء اللعبة</p>'+people
+ let squares=p.map((x,i)=>'<div class="sq c'+i%6+'"><b>'+esc([...x.name][0])+'</b><span>'+esc(x.name)+'</span></div>').join('')+'<div class="sq empty"><b>+</b><span>مستنيينك</span></div>'
+ app.innerHTML=h?'<div class="lobby"><section class="join"><h2>امسح وادخل اللعبة</h2>'+qr+'<button class="alt" onclick="copyLink(this)">نسخ رابط الدعوة</button></section><section class="players"><h1>مين جاهز؟</h1><div class="count">'+p.length+'</div><div class="squares">'+squares+'</div><p>لاعبين على الأقل</p><button '+(p.length<2?'disabled':'')+' onclick="send(\'start\',$(\'qs\').value)">ابدأ اللعبة ←</button></section></div>':mask+'<h1>أهلاً '+esc(s.name)+'</h1><p>بانتظار بدء اللعبة</p>'+people
  return
  }
  let ranking=[...p].sort((a,b)=>b.score-a.score)
  let board=ranking.map(x=>'<div class="card c'+p.indexOf(x)%6+'">'+esc(x.name)+'　<b>'+x.score+' نقاط</b>'+(f==='result'?'<br><small>اختار '+esc(x.vote||'—')+' · كسب '+x.gain+'</small>':'')+'</div>').join('')
  if(f==='end'){
- app.innerHTML=mask+'<p>صدارة اللعبة</p><h1>'+ranking.filter(x=>x.score===ranking[0].score).map(x=>esc(x.name)).join(' و ')+'</h1>'+board+(h?'<button onclick="location.reload()">غرفة جديدة</button>':'')
+ let podium=h?'<div class="podium">'+[1,0,2].filter(i=>ranking[i]).map(i=>'<div class="step c'+p.indexOf(ranking[i])%6+'" style="min-height:'+[260,190,140][i]+'px"><b>'+['🥇','🥈','🥉'][i]+'</b>'+esc(ranking[i].name)+'<br>'+ranking[i].score+' نقاط</div>').join('')+'</div>':''
+ app.innerHTML=mask+'<p>صدارة اللعبة</p><h1>'+ranking.filter(x=>x.score===ranking[0].score).map(x=>esc(x.name)).join(' و ')+'</h1>'+(h?podium+ranking.slice(3).map(x=>'<div class="card c'+p.indexOf(x)%6+'">'+esc(x.name)+'　<b>'+x.score+' نقاط</b></div>').join(''):board)+(h?'<button onclick="location.reload()">غرفة جديدة</button>':'')
  return
  }
  let html='<b>الجولة '+(round+1)+' من '+total+'</b><h1 class="question">'+esc(s.q)+'</h1>'
- if(f==='result'){
+ if(f==='result'&&h){
+ html+='<div class="right">✓ الصح هو '+esc(s.answer)+'</div><div class="results"><div><h2>مين خدع مين؟</h2>'+p.map((x,i)=>{if(!x.fake)return '';let fooled=p.filter(y=>y.vote===x.fake).map(y=>esc(y.name)).join('، ');return '<div class="card c'+i%6+'"><span>'+esc(x.name)+' كتب «'+esc(x.fake)+'»</span><b>'+(fooled?'صدّقه '+fooled:'ما صدّقه حدا')+'</b></div>'}).join('')+'</div><div><h2>الترتيب</h2>'+board+'</div></div><button onclick="send(\'next\')">'+(round+1===total?'النتيجة النهائية':'السؤال التالي')+'</button>'
+ }else if(f==='result'){
  html+='<div class="right">✓ الصح هو '+esc(s.answer)+'</div>'+p.filter(x=>x.fake).map(x=>'<p>'+esc(x.name)+' كتب «'+esc(x.fake)+'» — صدّقه '+(p.filter(y=>y.vote===x.fake).map(y=>esc(y.name)).join('، ')||'ولا حدا')+'</p>').join('')+board
- if(h)html+='<button onclick="send(\'next\')">'+(round+1===total?'النتيجة النهائية':'السؤال التالي')+'</button>'
  }else{
- html+='<p>'+(f==='write'?'اكتب جواب غلط بس مقنع':'اختار الجواب الصح')+' · '+p.filter(x=>x.ready).length+' / '+p.length+'</p>'
+ html+='<p class="'+(h?'counter':'')+'">'+(f==='write'?'اكتب جواب غلط بس مقنع':'اختار الجواب الصح')+' · '+p.filter(x=>x.ready).length+' / '+p.length+'</p>'
  if(f==='vote')html+='<div class="tiles">'+s.options.map((o,i)=>h?'<div class="tile c'+i%6+'">'+esc(o)+'</div>':'<button class="tile c'+i%6+'" '+(s.done||o===s.mine?'disabled':'')+' onclick="send(\'vote\',state.options['+i+'])">'+esc(o)+(o===s.mine?' (جوابك)':'')+'</button>').join('')+'</div>'
  else if(!h&&!s.done)html+=form('fake','جوابك المموّه','إرسال')
  if(s.done)html+='<b>وصل! نستنّى الباقي</b><br>'
